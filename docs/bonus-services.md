@@ -39,7 +39,7 @@ With a koumoul.com subscription, you get the URL of the Koumoul registry and a r
 
 Mirrored plugins are read-only in your registry. To manage one yourself, unselect it from the mirror.
 
-The registry documentation has the details: [architecture](https://github.com/data-fair/registry/blob/main/docs/architecture.md) and [publishing plugins from CI](https://github.com/data-fair/registry/blob/main/docs/ci-integration.md).
+The registry documentation has the details: [architecture](https://github.com/data-fair/registry/blob/main/docs/architecture/README.md) and [publishing plugins from CI](https://github.com/data-fair/registry/blob/main/docs/ci-integration.md).
 
 ## Publish your own plugins
 

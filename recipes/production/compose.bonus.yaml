@@ -44,7 +44,7 @@ services:
       IDENTITIES_WEBHOOKS: '[{"base":"http://data-fair:8080/api/v1/identities","key":"${SECRET}"},{"base":"http://events:8080/api/identities","key":"${SECRET}"},{"base":"http://portals-manager:8080/api/identities","key":"${SECRET}"},{"base":"http://processings:8080/api/identities","key":"${SECRET}"},{"base":"http://catalogs:8080/api/identities","key":"${SECRET}"}]'
 
   registry:
-    image: ghcr.io/data-fair/registry:0.6
+    image: ghcr.io/data-fair/registry:0.7
     restart: unless-stopped
     depends_on: { mongo: { condition: service_healthy } }
     volumes:
@@ -52,8 +52,6 @@ services:
     environment:
       MONGO_URL: mongodb://mongo:27017/registry
       PRIVATE_DIRECTORY_URL: http://simple-directory:8080
-      PRIVATE_EVENTS_URL: http://events:8080
-      SECRET_EVENTS: ${SECRET}
       # processings, catalogs and data-fair authenticate to the registry with their SECRET_REGISTRY
       SECRET_INTERNAL_SERVICES: ${SECRET}
       API_KEYS_SALT: ${SECRET}

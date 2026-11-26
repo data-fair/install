@@ -43,4 +43,11 @@ Parts this repository can't describe precisely, check with the changelogs of the
 
 Changes to the recipes that require an action on existing installations are listed here, most recent first.
 
-_None yet._
+### Registry 0.7 (bonus services)
+
+The registry no longer sends events. In `compose.bonus.yaml`, its image moves to `ghcr.io/data-fair/registry:0.7` and its `PRIVATE_EVENTS_URL` and `SECRET_EVENTS` variables are removed. Pull the new image and recreate the container:
+
+```sh
+docker compose -f compose.yaml -f compose.bonus.yaml pull registry
+docker compose -f compose.yaml -f compose.bonus.yaml up -d registry
+```

@@ -124,7 +124,7 @@ services:
       ALLOWED_URLS: '{"dataFair":"/data-fair/api/v1/api-docs.json","dataset":"/data-fair/api/v1/datasets/{id}/api-docs.json","datasetPrivate":"/data-fair/api/v1/datasets/{id}/private-api-docs.json","application":"/data-fair/api/v1/applications/{id}/api-docs.json"}'
     healthcheck:
       <<: *healthcheck
-      test: ['CMD', 'node', '-e', "fetch('http://localhost:8080/openapi-viewer/').then(r => process.exit(r.status < 500 ? 0 : 1), () => process.exit(1))"]
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:8080/api/ping').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
   capture:
     image: ghcr.io/data-fair/capture:3
@@ -181,7 +181,7 @@ services:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:1080/mails/healthz']
 
   elasticsearch:
-    image: ghcr.io/data-fair/elasticsearch:8.19.9
+    image: ghcr.io/data-fair/elasticsearch:8.19.15
     restart: unless-stopped
     volumes:
       - elasticsearch-data:/usr/share/elasticsearch/data
