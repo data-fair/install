@@ -46,7 +46,7 @@ The [drift workflow](.github/workflows/drift.yaml) runs every Monday and on dema
 - It compares each service of `validated-versions.json` with the latest version published on ghcr.io or Docker Hub.
 - For each data-fair service that moved, it compares its configuration files between the two versions (the env variables of `custom-environment-variables.*` and the required properties of `config/type/schema.json`), using the paths listed in `scripts/lib/services.ts`.
 - It sorts the differences:
-  - **Action needed**: a new major version; a new minor version of a pinned image (MongoDB, Elasticsearch, registry); a removed or newly required variable; a configuration file that moved; a service never validated.
+  - **Action needed**: a new major version; a new minor version of a pinned image (Elasticsearch, registry); a removed or newly required variable; a configuration file that moved; a service never validated.
   - **For information**: new optional variables, patch versions.
 - It keeps a single issue with the `install-drift` label up to date with the report, and closes it when everything is in sync.
 
@@ -69,7 +69,7 @@ To add a service:
 2. Add it to the recipes with a healthcheck, and a route in the nginx configuration if it has a public API.
 3. Add a smoke test and document it.
 
-MongoDB major versions are followed by hand: `check-versions` only looks for new minor versions within the current major.
+MongoDB minor and major versions are followed by hand: `check-versions` only looks for new patch versions within the current minor series (`mongo:8.0` in the recipes). Move to a new series only once the data-fair services are developed on it.
 
 ## Guidance for agents
 

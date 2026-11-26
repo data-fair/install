@@ -27,7 +27,7 @@ export function computeFindings (input: { validated: ValidatedVersions | null, l
     if (bump === 'none') continue
     const def = SERVICES.find(s => s.key === service)
     const details: string[] = []
-    // a pinned minor version (mongo, elasticsearch, registry) must be bumped by hand in the recipes
+    // a pinned minor version (elasticsearch, registry) must be bumped by hand in the recipes
     let action = bump === 'major' || (def?.track === 'minor' && bump === 'minor')
     for (const d of input.fileDiffs[service] ?? []) {
       if (d.error) { action = true; details.push(`\`${d.path}\` could not be compared: ${d.error}`) }

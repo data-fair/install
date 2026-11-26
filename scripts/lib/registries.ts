@@ -15,7 +15,8 @@ async function ghcrTags (image: string): Promise<string[]> {
   return tags
 }
 
-// docker hub tags are filtered by the current major (e.g. "8."), mongo majors are followed by hand
+// docker hub tags are filtered by the current minor series (e.g. "8.0."), the data-fair services are developed on it
+// and the recipes float on it (mongo:8.0), new mongo minor and major versions are followed by hand
 async function dockerHubTags (image: string, prefix: string): Promise<string[]> {
   const name = image.includes('/') ? image : `library/${image}`
   const res = await fetch(`https://hub.docker.com/v2/repositories/${name}/tags?page_size=100&name=${prefix}`)
@@ -24,7 +25,7 @@ async function dockerHubTags (image: string, prefix: string): Promise<string[]> 
 }
 
 export const fetchTags = (s: Service, currentVersion?: string): Promise<string[]> =>
-  s.registry === 'ghcr' ? ghcrTags(s.image) : dockerHubTags(s.image, (currentVersion ?? '').split('.')[0] + '.')
+  s.registry === 'ghcr' ? ghcrTags(s.image) : dockerHubTags(s.image, (currentVersion ?? '').split('.').slice(0, 2).join('.') + '.')
 
 // a file of a service repository at a released version (git tags are "v1.2.3", some older ones "1.2.3")
 // null when the file does not exist, errors other than 404 are thrown to not be mistaken for a missing file
