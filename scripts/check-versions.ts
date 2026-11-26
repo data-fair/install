@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { SERVICES, type ValidatedVersions } from './lib/services.ts'
 import { latestVersion, extractEnvNames, requiredPaths, diffSets, bumpKind } from './lib/versions.ts'
-import { fetchTags, fetchRepoFile } from './lib/registries.ts'
+import { fetchTags, fetchFirstRepoFile } from './lib/registries.ts'
 import { computeFindings, renderReport, type FileDiff } from './lib/drift.ts'
 import { syncIssue } from './lib/github-issue.ts'
 
@@ -14,12 +14,16 @@ const validated: ValidatedVersions | null = existsSync(vPath) ? JSON.parse(await
 const latest: Record<string, string | null> = {}
 const fileDiffs: Record<string, FileDiff[]> = {}
 
-async function diffFile (repo: string, from: string, to: string, path: string): Promise<FileDiff> {
-  const diff: FileDiff = { path, missing: false, envAdded: [], envRemoved: [], requiredAdded: [] }
+async function diffFile (repo: string, from: string, to: string, file: string | string[]): Promise<FileDiff> {
+  const paths = typeof file === 'string' ? [file] : file
+  const diff: FileDiff = { path: paths[0], missing: false, envAdded: [], envRemoved: [], requiredAdded: [] }
   try {
-    const [before, after] = await Promise.all([fetchRepoFile(repo, from, path), fetchRepoFile(repo, to, path)])
-    if (after === null) return { ...diff, missing: true }
-    if (path.endsWith('.json')) {
+    const [beforeFile, afterFile] = await Promise.all([fetchFirstRepoFile(repo, from, paths), fetchFirstRepoFile(repo, to, paths)])
+    if (afterFile === null) return { ...diff, missing: true }
+    diff.path = afterFile.path
+    const before = beforeFile?.content ?? null
+    const after = afterFile.content
+    if (diff.path.endsWith('.json')) {
       diff.requiredAdded = diffSets(before ? requiredPaths(JSON.parse(before)) : [], requiredPaths(JSON.parse(after))).added
     } else {
       const { added, removed } = diffSets(before ? extractEnvNames(before) : [], extractEnvNames(after))
@@ -44,7 +48,7 @@ if (validated) {
     }
     const to = latest[s.key]
     if (!current || !to || !s.repo || bumpKind(current, to) === 'none') continue
-    fileDiffs[s.key] = await Promise.all((s.configFiles ?? []).map(path => diffFile(s.repo!, current, to, path)))
+    fileDiffs[s.key] = await Promise.all((s.configFiles ?? []).map(file => diffFile(s.repo!, current, to, file)))
   }
 }
 

@@ -37,3 +37,12 @@ export async function fetchRepoFile (repo: string, version: string, path: string
   }
   return null
 }
+
+// the first of the successive names of a file that exists at a released version
+export async function fetchFirstRepoFile (repo: string, version: string, paths: string[], fetchImpl: typeof fetch = fetch): Promise<{ path: string, content: string } | null> {
+  for (const path of paths) {
+    const content = await fetchRepoFile(repo, version, path, fetchImpl)
+    if (content !== null) return { path, content }
+  }
+  return null
+}

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { fetchRepoFile } from '../../scripts/lib/registries.ts'
+import { fetchRepoFile, fetchFirstRepoFile } from '../../scripts/lib/registries.ts'
 
 const fakeFetch = (statuses: number[]) => {
   const urls: string[] = []
@@ -26,4 +26,10 @@ test('fetchRepoFile returns null only when the file is not found', async () => {
 
 test('fetchRepoFile throws on other errors (rate limit, server error)', async () => {
   await expect(fetchRepoFile('r', '1.0.0', 'a', fakeFetch([429]).impl)).rejects.toThrow(/429/)
+})
+
+test('fetchFirstRepoFile returns the first name of a renamed file that exists', async () => {
+  const f = fakeFetch([404, 404, 200])
+  expect(await fetchFirstRepoFile('r', '1.0.0', ['a.mjs', 'a.cjs'], f.impl)).toEqual({ path: 'a.cjs', content: 'content' })
+  expect(await fetchFirstRepoFile('r', '1.0.0', ['a.mjs', 'a.cjs'], fakeFetch([]).impl)).toBeNull()
 })

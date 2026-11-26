@@ -10,7 +10,8 @@ export type Service = {
   registry: 'ghcr' | 'dockerhub'
   // github repository, used to diff config files between versions
   repo?: string
-  configFiles?: string[]
+  // each entry is one file, given as its successive names when it was renamed (e.g. .cjs then .mjs)
+  configFiles?: (string | string[])[]
   // 'major': compose uses a floating major tag, 'minor': compose pins a minor version
   track: 'major' | 'minor'
   variants: Variant[]
@@ -21,20 +22,21 @@ const all: Variant[] = ['local', 'production', 'production+bonus']
 const prod: Variant[] = ['production', 'production+bonus']
 const bonus: Variant[] = ['production+bonus']
 
-const cev = 'api/config/custom-environment-variables'
+// the config mapping moved from .cjs or .js to .mjs in most services, any of the names is accepted
+const cev = (dir = 'api/config') => ['mjs', 'cjs', 'js'].map(ext => `${dir}/custom-environment-variables.${ext}`)
 const schema = 'api/config/type/schema.json'
 
 export const SERVICES: Service[] = [
-  { key: 'data-fair', composeServices: ['data-fair', 'data-fair-worker'], image: 'ghcr.io/data-fair/data-fair', registry: 'ghcr', repo: 'data-fair/data-fair', configFiles: [`${cev}.cjs`, schema], track: 'major', variants: all, versionFrom: 'label' },
-  { key: 'simple-directory', composeServices: ['simple-directory'], image: 'ghcr.io/data-fair/simple-directory', registry: 'ghcr', repo: 'data-fair/simple-directory', configFiles: [`${cev}.cjs`, schema], track: 'major', variants: all, versionFrom: 'label' },
-  { key: 'events', composeServices: ['events'], image: 'ghcr.io/data-fair/events', registry: 'ghcr', repo: 'data-fair/events', configFiles: [`${cev}.cjs`, schema], track: 'major', variants: all, versionFrom: 'label' },
-  { key: 'openapi-viewer', composeServices: ['openapi-viewer'], image: 'ghcr.io/data-fair/openapi-viewer', registry: 'ghcr', repo: 'data-fair/openapi-viewer', configFiles: [`${cev}.cjs`, schema], track: 'major', variants: all, versionFrom: 'label' },
-  { key: 'capture', composeServices: ['capture'], image: 'ghcr.io/data-fair/capture', registry: 'ghcr', repo: 'data-fair/capture', configFiles: ['config/custom-environment-variables.cjs', 'config/type/schema.json'], track: 'major', variants: all, versionFrom: 'label' },
-  { key: 'portals', composeServices: ['portals-manager', 'portal'], image: 'ghcr.io/data-fair/portals/manager', registry: 'ghcr', repo: 'data-fair/portals', configFiles: [`${cev}.js`, schema, 'portal/nuxt.config.ts'], track: 'major', variants: all, versionFrom: 'label' },
-  { key: 'metrics', composeServices: ['metrics', 'metrics-daemon'], image: 'ghcr.io/data-fair/metrics', registry: 'ghcr', repo: 'data-fair/metrics', configFiles: [`${cev}.cjs`, schema, 'daemon/config/custom-environment-variables.cjs'], track: 'major', variants: prod, versionFrom: 'label' },
-  { key: 'registry', composeServices: ['registry'], image: 'ghcr.io/data-fair/registry', registry: 'ghcr', repo: 'data-fair/registry', configFiles: [`${cev}.js`, schema], track: 'minor', variants: bonus, versionFrom: 'label' },
-  { key: 'processings', composeServices: ['processings', 'processings-worker'], image: 'ghcr.io/data-fair/processings', registry: 'ghcr', repo: 'data-fair/processings', configFiles: [`${cev}.mjs`, schema, 'worker/config/custom-environment-variables.mjs'], track: 'major', variants: bonus, versionFrom: 'label' },
-  { key: 'catalogs', composeServices: ['catalogs', 'catalogs-worker'], image: 'ghcr.io/data-fair/catalogs', registry: 'ghcr', repo: 'data-fair/catalogs', configFiles: [`${cev}.mjs`, schema, 'worker/config/custom-environment-variables.mjs'], track: 'major', variants: bonus, versionFrom: 'label' },
+  { key: 'data-fair', composeServices: ['data-fair', 'data-fair-worker'], image: 'ghcr.io/data-fair/data-fair', registry: 'ghcr', repo: 'data-fair/data-fair', configFiles: [cev(), schema], track: 'major', variants: all, versionFrom: 'label' },
+  { key: 'simple-directory', composeServices: ['simple-directory'], image: 'ghcr.io/data-fair/simple-directory', registry: 'ghcr', repo: 'data-fair/simple-directory', configFiles: [cev(), schema], track: 'major', variants: all, versionFrom: 'label' },
+  { key: 'events', composeServices: ['events'], image: 'ghcr.io/data-fair/events', registry: 'ghcr', repo: 'data-fair/events', configFiles: [cev(), schema], track: 'major', variants: all, versionFrom: 'label' },
+  { key: 'openapi-viewer', composeServices: ['openapi-viewer'], image: 'ghcr.io/data-fair/openapi-viewer', registry: 'ghcr', repo: 'data-fair/openapi-viewer', configFiles: [cev(), schema], track: 'major', variants: all, versionFrom: 'label' },
+  { key: 'capture', composeServices: ['capture'], image: 'ghcr.io/data-fair/capture', registry: 'ghcr', repo: 'data-fair/capture', configFiles: [cev('config'), 'config/type/schema.json'], track: 'major', variants: all, versionFrom: 'label' },
+  { key: 'portals', composeServices: ['portals-manager', 'portal'], image: 'ghcr.io/data-fair/portals/manager', registry: 'ghcr', repo: 'data-fair/portals', configFiles: [cev(), schema, 'portal/nuxt.config.ts'], track: 'major', variants: all, versionFrom: 'label' },
+  { key: 'metrics', composeServices: ['metrics', 'metrics-daemon'], image: 'ghcr.io/data-fair/metrics', registry: 'ghcr', repo: 'data-fair/metrics', configFiles: [cev(), schema, cev('daemon/config')], track: 'major', variants: prod, versionFrom: 'label' },
+  { key: 'registry', composeServices: ['registry'], image: 'ghcr.io/data-fair/registry', registry: 'ghcr', repo: 'data-fair/registry', configFiles: [cev(), schema], track: 'minor', variants: bonus, versionFrom: 'label' },
+  { key: 'processings', composeServices: ['processings', 'processings-worker'], image: 'ghcr.io/data-fair/processings', registry: 'ghcr', repo: 'data-fair/processings', configFiles: [cev(), schema, cev('worker/config')], track: 'major', variants: bonus, versionFrom: 'label' },
+  { key: 'catalogs', composeServices: ['catalogs', 'catalogs-worker'], image: 'ghcr.io/data-fair/catalogs', registry: 'ghcr', repo: 'data-fair/catalogs', configFiles: [cev(), schema, cev('worker/config')], track: 'major', variants: bonus, versionFrom: 'label' },
   { key: 'mongo', composeServices: ['mongo'], image: 'mongo', registry: 'dockerhub', track: 'minor', variants: all, versionFrom: 'mongo' },
   { key: 'elasticsearch', composeServices: ['elasticsearch'], image: 'ghcr.io/data-fair/elasticsearch', registry: 'ghcr', track: 'minor', variants: all, versionFrom: 'elasticsearch' }
 ]
