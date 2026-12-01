@@ -4,7 +4,7 @@ import { variant, ADMIN_EMAIL, ADMIN_PASSWORD } from './support.ts'
 test.describe('without the bonus overlay', () => {
   test.skip(variant !== 'production', 'only checked on the plain production recipe')
   test('bonus routes answer 502 but nginx keeps serving', async ({ request }) => {
-    expect((await request.get('/processings/api/v1/_ping')).status()).toBe(502)
+    expect((await request.get('/processings/api/ping')).status()).toBe(502)
     expect((await request.get('/data-fair/api/v1/ping')).status()).toBe(200)
   })
 })
@@ -13,7 +13,7 @@ test.describe('with the bonus overlay', () => {
   test.skip(variant !== 'production+bonus', 'bonus overlay not enabled')
 
   test('bonus services answer through nginx', async ({ request }) => {
-    for (const path of ['/registry/api/ping', '/processings/api/v1/_ping', '/catalogs/api/ping']) {
+    for (const path of ['/registry/api/ping', '/processings/api/ping', '/catalogs/api/ping']) {
       expect((await request.get(path)).status(), path).toBe(200)
     }
   })
